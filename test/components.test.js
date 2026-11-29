@@ -1756,3 +1756,31 @@ test('tab-list: page tabs load with the current one scrolled into view', async (
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('data-table: a column can link its cells; in a narrow space each row is a card of labelled values, never squeezed columns', async () => {
+  const { page, element, problems } = await open('data-table');
+  assert.equal(await element.getByRole('link', { name: 'INV-1044' }).getAttribute('href'), '#inv-1044');
+  const layout = () => element.evaluate((el) => {
+    const row = el.querySelector('tbody tr');
+    const cells = [...row.querySelectorAll('td')];
+    return { header: getComputedStyle(el.querySelector('thead')).display !== 'none', rowDisplay: getComputedStyle(row).display, label: getComputedStyle(cells[2], '::before').content };
+  });
+  assert.deepEqual(await layout(), { header: true, rowDisplay: 'table-row', label: 'none' }, 'wide: a table');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.deepEqual(await layout(), { header: false, rowDisplay: 'grid', label: '"Customer"' }, 'narrow: cards, each value labelled by its column');
+  const title = await element.locator('tbody tr').first().evaluate((row) => {
+    const [first] = [...row.children].filter((cell) => getComputedStyle(cell).display !== 'none' && !cell.classList.contains('table-check')).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    return first.textContent.trim();
+  });
+  assert.equal(title, 'INV-1042', 'the title column heads the card');
+  const box = await element.evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  assert.ok(box.scroll <= box.width, 'nothing scrolls sideways');
+  await element.evaluate((el) => { el.cards = 'never'; });
+  assert.equal((await layout()).rowDisplay, 'table-row', 'cards="never" keeps the table');
+  await element.evaluate((el) => { el.columns = el.columns.map((column) => (column.key === 'status' ? { ...column, card: false } : column)); el.cards = 'always'; });
+  await page.setViewportSize({ width: 1100, height: 800 });
+  assert.equal((await layout()).rowDisplay, 'grid', 'cards="always" at any width');
+  assert.equal(await element.locator('tbody tr').first().locator('td', { hasText: 'Paid' }).isVisible(), false, 'card: false leaves a column off');
+  assert.deepEqual(problems, []);
+  await page.close();
+});

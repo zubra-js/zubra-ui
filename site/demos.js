@@ -365,17 +365,17 @@ export const demos = {
     props: {
       selectable: true,
       columns: [
-        { key: 'number', label: 'Invoice', sortable: true },
+        { key: 'number', label: 'Invoice', sortable: true, href: 'link', card: 'title' },
         { key: 'customer', label: 'Customer', sortable: true },
         { key: 'status', label: 'Status', sortable: true },
         { key: 'amount', label: 'Amount', sortable: true, format: 'currency' },
       ],
       rows: [
-        { id: 1, number: 'INV-1042', customer: 'Northwind', status: 'Paid', amount: 1250 },
-        { id: 2, number: 'INV-1043', customer: 'Acme Bakery', status: 'Due', amount: 310.5 },
-        { id: 3, number: 'INV-1044', customer: 'Globex', status: 'Overdue', amount: 4800 },
-        { id: 4, number: 'INV-1045', customer: 'Initech', status: 'Paid', amount: 99 },
-        { id: 5, number: 'INV-1046', customer: 'Umbrella', status: 'Due', amount: 2075 },
+        { id: 1, number: 'INV-1042', link: '#inv-1042', customer: 'Northwind', status: 'Paid', amount: 1250 },
+        { id: 2, number: 'INV-1043', link: '#inv-1043', customer: 'Acme Bakery', status: 'Due', amount: 310.5 },
+        { id: 3, number: 'INV-1044', link: '#inv-1044', customer: 'Globex', status: 'Overdue', amount: 4800 },
+        { id: 4, number: 'INV-1045', link: '#inv-1045', customer: 'Initech', status: 'Paid', amount: 99 },
+        { id: 5, number: 'INV-1046', link: '#inv-1046', customer: 'Umbrella', status: 'Due', amount: 2075 },
       ],
     },
     events: ['selectedchange', 'sortchange'],

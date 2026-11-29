@@ -130,9 +130,9 @@ html[data-stack=svelte] .stack-only[data-stack=svelte], html[data-stack=angular]
 .table { overflow-x: auto; margin: 1rem 0; border: 1px solid var(--border); border-radius: var(--radius); }
 table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 caption { padding: 0.6rem 0.9rem; border-bottom: 1px solid var(--border); font-weight: 600; text-align: left; }
-th, td { padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
+:is(th, td):not(.stage *) { padding: 0.5rem 0.9rem; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 th { color: var(--muted-foreground); font-weight: 500; }
-tr:last-child td { border-bottom: 0; }
+tr:last-child td:not(.stage *) { border-bottom: 0; }
 .none { color: var(--muted-foreground); }
 
 /* ---- home */

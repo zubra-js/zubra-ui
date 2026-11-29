@@ -521,7 +521,7 @@
     {
       "name": "data-table",
       "category": "data",
-      "description": "A table of records you can sort, filter and select from. Click a column's heading to sort by it (again to reverse; announced with `aria-sort`), type in the box to filter every column, and with `selectable` tick rows (the heading's box selects every shown row). `columns` is `[{ key, label, sortable?, align?, format? }]` (`format`: \"number\", \"currency\", \"date\"); `rows` is an array of objects with an `id`. `selected` (an array of ids) is two-way. Long tables page by `pageSize`.",
+      "description": "A table of records you can sort, filter and select from. Click a column's heading to sort by it (again to reverse; announced with `aria-sort`), type in the box to filter every column, and with `selectable` tick rows (the heading's box selects every shown row). `columns` is `[{ key, label, sortable?, align?, format? }]` (`format`: \"number\", \"currency\", \"date\"); `rows` is an array of objects with an `id`. `selected` (an array of ids) is two-way. Long tables page by `pageSize`. A column's `href` names the row field with a link for its cells. In a narrow space (under 35rem, measured on the table) each row becomes a card of labelled values; `card: \"title\"` heads it and `card: false` leaves a column off; `cards` is \"auto\", \"always\" or \"never\".",
       "files": [
         "data-table.zb"
       ],
