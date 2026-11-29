@@ -20,7 +20,8 @@
   .select-box::after { content: ""; position: absolute; right: 0.85rem; top: 50%; width: 0.45rem; height: 0.45rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-70%) rotate(45deg); pointer-events: none; }
   select { appearance: none; width: 100%; padding: 0.55rem 2.25rem 0.55rem 0.75rem; border: 1px solid var(--input, #e4e4e7); border-radius: calc(var(--radius, 0.625rem) - 2px); background: var(--background, #fff); color: var(--foreground, #18181b); font: inherit; cursor: pointer; }
   select:focus-visible { outline: none; border-color: var(--ring, #a1a1aa); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, #a1a1aa) 40%, transparent); }
-  select:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  select:disabled { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
 </style>
 <select-field value:model="" options={[]} label="" description="" name="" placeholder="" required={false} disabled={false} autocomplete="">
   <div class="select-field">

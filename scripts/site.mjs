@@ -274,6 +274,7 @@ const installs = (name) => [
   ['Compiled (any project)', `npx shadcn@latest add ${baseUrl}/r/${name}.json`],
   ...(sizes[name].plain ? [[`One file, no dependencies (${kb(sizes[name].plain)} gzipped)`, `npx shadcn@latest add ${baseUrl}/r/element/${name}.json`]] : []),
   ['.zb source (to edit it with Zubra)', `npx shadcn@latest add ${baseUrl}/r/src/${name}.json`],
+  ['By name, in a project with the @zubra registries (see “Install by name” on the home page)', `npx shadcn@latest add @zubra/${name}`],
 ];
 
 for (const component of components) {
@@ -641,6 +642,10 @@ const homeBody = `      <section class="home">
         </ol>
         <h2 id="shadcn">Already on shadcn/ui?</h2>
         <p>The components use your theme as it is: <code>--primary</code>, <code>--border</code>, <code>--muted-foreground</code>, <code>--radius</code> and the rest. Skip the theme file, and they match your app.</p>
+        <h2 id="by-name">Install by name</h2>
+        <p>In a project with a <code>components.json</code>, add the three Zubra UI registries once, then install by name instead of by URL: <code>@zubra</code> for the compiled component, <code>@zubra-element</code> for the one-file element, <code>@zubra-src</code> for the <code>.zb</code> source. <a href="r/registries.json"><code>r/registries.json</code></a> has them, ready to paste.</p>
+        ${code(`"registries": ${JSON.stringify({ '@zubra': `${baseUrl}/r/{name}.json`, '@zubra-element': `${baseUrl}/r/element/{name}.json`, '@zubra-src': `${baseUrl}/r/src/{name}.json` }, null, 2)}`, 'json', 'components.json')}
+        ${code('npx shadcn@latest add @zubra/toggle-switch @zubra/page-header', 'sh', 'Terminal')}
         <h2 id="all">All ${components.length} components</h2>
         <p>Every one at once (shadcn takes several items in one command):</p>
         ${code(`npx shadcn@latest add ${components.map(({ name }) => `${baseUrl}/r/${name}.json`).join(' ')}`, 'sh', 'Terminal')}

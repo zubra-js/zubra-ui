@@ -42,6 +42,20 @@ It writes the same file, compiled with Zubra's `--emit element`, and adds no dep
 
 A block's file loads the components it's made of; tab-list and dropdown-menu load the small runtime piece they use from the site too. On a page with one to three components it's the smaller choice (about 5–7 KB gzipped each); past that, the shared runtime is. flip-card (shadow DOM) and combo-box (Zag) are runtime-only.
 
+**By name instead of URL.** In a project that has a `components.json`, add Zubra UI's registries once and install by name: `@zubra/<name>` for the compiled component, `@zubra-element/<name>` for the one-file element, `@zubra-src/<name>` for the `.zb` source. The site publishes them, ready to paste, at `r/registries.json`.
+
+```json
+"registries": {
+  "@zubra": "https://zubra-js.github.io/zubra-ui/r/{name}.json",
+  "@zubra-element": "https://zubra-js.github.io/zubra-ui/r/element/{name}.json",
+  "@zubra-src": "https://zubra-js.github.io/zubra-ui/r/src/{name}.json"
+}
+```
+
+```sh
+npx shadcn add @zubra/toggle-switch @zubra/page-header
+```
+
 ## Why
 
 Web components are the platform's own component model, and they work everywhere. What's missing is an ecosystem as easy as shadcn/ui: good components you can take, read and change. Zubra UI is that, for web components.

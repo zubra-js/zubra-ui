@@ -1,0 +1,54 @@
+<!--
+  The top of an app's page: where you are (a breadcrumb), what the page is (its heading, and a
+  subtitle), and what you can do here (one primary action, and quieter ones beside it). Using it on
+  every page keeps headers the same from page to page. The heading is the page's `h1` (or `h2` with
+  `level={2}`, for a header inside a page). In a narrow space (it measures itself, not the screen)
+  the actions move under the heading instead of squeezing it, with the primary action first.
+  @slot breadcrumb - Where this page sits, such as a `breadcrumb-trail`.
+  @slot primary - The page's one main action, such as an `action-button`.
+  @slot actions - Other actions, shown quieter, before the primary one.
+  @slot - Anything that belongs to the header below its heading, such as a `tab-list` of the page's views.
+-->
+<script>
+  import { hasSlot } from '@zubra/runtime'
+
+  const crumbs = hasSlot('breadcrumb')
+  const primary = hasSlot('primary')
+  const others = hasSlot('actions')
+  const below = hasSlot()
+</script>
+<style>
+  :host { display: block; container-type: inline-size; }
+  .page-head { display: grid; gap: 0.5rem; padding-bottom: 1rem; }
+  .page-head-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  .page-head-text { display: grid; gap: 0.3rem; min-width: 0; }
+  h1, h2 { margin: 0; font-size: 1.6rem; font-weight: 750; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; }
+  h2 { font-size: 1.3rem; }
+  .page-head-subtitle { margin: 0; max-width: 60ch; color: color-mix(in oklab, var(--muted-foreground, #71717a) 75%, var(--foreground, #18181b)); }
+  .page-head-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 0.5rem; flex: none; }
+  .page-head-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+  @container (max-width: 36rem) {
+    .page-head-row { flex-direction: column; align-items: stretch; }
+    h1 { font-size: 1.35rem; }
+    .page-head-actions { justify-content: flex-start; }
+    /* On a phone the main action comes first, where a thumb finds it. */
+    .page-head-primary { order: -1; }
+  }
+</style>
+<page-header heading="" subtitle="" level={1}>
+  <header class="page-head">
+    <div zb-if={crumbs}><zb-slot name="breadcrumb"></zb-slot></div>
+    <div class="page-head-row">
+      <div class="page-head-text">
+        <h2 zb-if={level === 2}>{heading}</h2>
+        <h1 zb-else>{heading}</h1>
+        <p zb-if={subtitle} class="page-head-subtitle">{subtitle}</p>
+      </div>
+      <div zb-if={primary || others} class="page-head-actions">
+        <span zb-if={others} class="page-head-group"><zb-slot name="actions"></zb-slot></span>
+        <span zb-if={primary} class="page-head-group page-head-primary"><zb-slot name="primary"></zb-slot></span>
+      </div>
+    </div>
+    <div zb-if={below} class="page-head-below"><zb-slot></zb-slot></div>
+  </header>
+</page-header>

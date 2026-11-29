@@ -46,11 +46,15 @@
   span { padding-left: 0.7rem; color: var(--muted-foreground, #667085); font-weight: 600; }
   .error { margin: 0.35rem 0 0; color: var(--destructive, #d92d20); font-size: 0.875rem; }
   input { flex: 1; min-width: 0; padding: 0.55rem 0.7rem 0.55rem 0.3rem; border: 0; outline: 0; background: none; font: inherit; font-variant-numeric: tabular-nums; color: inherit; text-align: right; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  .box:has(input:disabled) { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
+  .box:has(input[readonly]:not(:disabled)) { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; }
+  input:disabled { background: transparent; color: inherit; cursor: not-allowed; }
 </style>
-<money-input form-associated value:model={null} symbol="$" required={false} min={0} disabled={false} label="Amount">
+<money-input form-associated value:model={null} symbol="$" required={false} min={0} disabled={false} readonly={false} label="Amount">
   <div class="box">
     <span aria-hidden="true">{symbol}</span>
-    <input inputmode="decimal" autocomplete="off" aria-label={label} aria-invalid={bad ? "true" : "false"} placeholder="0.00" disabled={disabled} value={shown} oninput={input} onfocus={focus} onblur={() => (focused = false)}>
+    <input inputmode="decimal" autocomplete="off" aria-label={label} aria-invalid={bad ? "true" : "false"} placeholder="0.00" disabled={disabled} readonly={readonly} value={shown} oninput={input} onfocus={focus} onblur={() => (focused = false)}>
   </div>
   <p class="error" aria-live="polite">{bad ? "Enter an amount, like 12.50" : ""}</p>
 </money-input>

@@ -1671,3 +1671,199 @@ test('sortable-list: reorder from the keyboard with announcements, cancel with E
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('page-header: the heading is the page\'s h1; the actions sit beside it, and under it in a narrow space with the primary first', async () => {
+  const { page, element, problems } = await open('page-header');
+  assert.equal(await element.locator('h1').textContent(), 'Invoices');
+  assert.equal(await element.locator('h2').count(), 0);
+  const place = () => element.evaluate((el) => {
+    const heading = el.querySelector('h1').getBoundingClientRect();
+    const [secondary, primary] = [...el.querySelectorAll('action-button')].map((button) => button.getBoundingClientRect());
+    return { beside: secondary.top < heading.bottom && secondary.left > heading.right, primaryFirst: primary.left < secondary.left, below: primary.top >= heading.bottom };
+  });
+  assert.deepEqual(await place(), { beside: true, primaryFirst: false, below: false }, 'wide: beside the heading, the primary last');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.deepEqual(await place(), { beside: false, primaryFirst: true, below: true }, 'narrow: under the heading, the primary first');
+  const box = await element.evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  assert.ok(box.scroll <= box.width, 'nothing overflows sideways');
+  await element.evaluate((el) => { el.level = 2; });
+  assert.equal(await element.locator('h2').textContent(), 'Invoices', 'level 2 is a header inside a page');
+  assert.equal(await element.locator('h1').count(), 0);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('record-summary: name, status and facts, links where given, a dash for an empty fact, and a 2 by 2 grid when narrow', async () => {
+  const { page, element, problems } = await open('record-summary');
+  assert.equal(await element.locator('h1').textContent(), 'Better Days Towing');
+  assert.equal((await element.locator('status-badge').textContent()).trim(), 'Active client');
+  assert.deepEqual(await element.locator('dt').allTextContents(), ['Open deals', 'Active projects', 'Owed', 'Next call']);
+  assert.equal(await element.getByRole('link', { name: '$1,600.00' }).getAttribute('href'), '#money');
+  assert.equal((await element.locator('dd').nth(3).textContent()).trim(), '—', 'an empty fact keeps its place with a dash');
+  assert.equal(await element.locator('dd').nth(3).getByRole('link').count(), 0, 'and is not a link');
+  const columns = () => element.locator('dl').evaluate((dl) => getComputedStyle(dl).gridTemplateColumns.split(' ').length);
+  assert.equal(await columns(), 4);
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await columns(), 2);
+  await element.evaluate((el) => { el.facts = Array.from({ length: 6 }, (_, i) => ({ label: `Fact ${i}`, value: String(i) })); });
+  assert.equal(await element.locator('dt').count(), 4, 'four facts at most');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('tab-list: tabs that are pages are links with the current one marked; tabs stay on one row and scroll, the chosen one in view', async () => {
+  const { page, element, problems } = await open('tab-list');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const pages = ['Overview', 'Deals and proposals', 'Projects', 'Money', 'Website', 'Portal and settings'];
+  await element.evaluate((el, pages) => {
+    el.tabs = pages.map((label, i) => ({ value: `t${i}`, label, href: `#t${i}` }));
+    el.value = 't4';
+  }, pages);
+  assert.equal(await element.getByRole('tab').count(), 0, 'links, not tabs');
+  assert.equal(await element.getByRole('navigation').getAttribute('aria-label'), 'Account');
+  assert.deepEqual(await element.getByRole('link').allTextContents(), pages);
+  assert.equal(await element.getByRole('link', { name: 'Website' }).getAttribute('aria-current'), 'page');
+  assert.equal(await element.getByRole('link', { name: 'Money' }).getAttribute('aria-current'), null);
+  const row = await element.locator('.tab-links').evaluate((ul) => {
+    const tops = new Set([...ul.querySelectorAll('a')].map((a) => Math.round(a.getBoundingClientRect().top)));
+    return { rows: tops.size, scrolls: ul.scrollWidth > ul.clientWidth };
+  });
+  assert.deepEqual(row, { rows: 1, scrolls: true }, 'one row that scrolls, never two');
+  // Panel tabs are unchanged, and scroll the same way.
+  await page.reload({ waitUntil: 'networkidle' });
+  const fresh = page.locator('[data-preview="tab-list"] tab-list');
+  await fresh.getByRole('tab', { name: 'Billing' }).click();
+  assert.equal(await fresh.getByRole('tab', { name: 'Billing' }).getAttribute('aria-selected'), 'true');
+  assert.equal(await fresh.locator('[role=tablist]').evaluate((list) => getComputedStyle(list).overflowX), 'auto');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('tab-list: page tabs load with the current one scrolled into view', async () => {
+  const { page, problems } = await open('tab-list');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const inView = await page.evaluate(async () => {
+    const tabs = document.createElement('tab-list');
+    tabs.tabs = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'].map((label, i) => ({ value: String(i), label: `${label} things`, href: `#${i}` }));
+    tabs.value = '7';
+    document.querySelector('[data-preview="tab-list"]').append(tabs);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const row = tabs.querySelector('.tab-links').getBoundingClientRect();
+    const current = tabs.querySelector('[aria-current=page]').getBoundingClientRect();
+    return current.left >= row.left - 1 && current.right <= row.right + 1;
+  });
+  assert.equal(inView, true);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('data-table: a column can link its cells; in a narrow space each row is a card of labelled values, never squeezed columns', async () => {
+  const { page, element, problems } = await open('data-table');
+  assert.equal(await element.getByRole('link', { name: 'INV-1044' }).getAttribute('href'), '#inv-1044');
+  const layout = () => element.evaluate((el) => {
+    const row = el.querySelector('tbody tr');
+    const cells = [...row.querySelectorAll('td')];
+    return { header: getComputedStyle(el.querySelector('thead')).display !== 'none', rowDisplay: getComputedStyle(row).display, label: getComputedStyle(cells[2], '::before').content };
+  });
+  assert.deepEqual(await layout(), { header: true, rowDisplay: 'table-row', label: 'none' }, 'wide: a table');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.deepEqual(await layout(), { header: false, rowDisplay: 'grid', label: '"Customer"' }, 'narrow: cards, each value labelled by its column');
+  const title = await element.locator('tbody tr').first().evaluate((row) => {
+    const [first] = [...row.children].filter((cell) => getComputedStyle(cell).display !== 'none' && !cell.classList.contains('table-check')).sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+    return first.textContent.trim();
+  });
+  assert.equal(title, 'INV-1042', 'the title column heads the card');
+  const box = await element.evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  assert.ok(box.scroll <= box.width, 'nothing scrolls sideways');
+  await element.evaluate((el) => { el.cards = 'never'; });
+  assert.equal((await layout()).rowDisplay, 'table-row', 'cards="never" keeps the table');
+  await element.evaluate((el) => { el.columns = el.columns.map((column) => (column.key === 'status' ? { ...column, card: false } : column)); el.cards = 'always'; });
+  await page.setViewportSize({ width: 1100, height: 800 });
+  assert.equal((await layout()).rowDisplay, 'grid', 'cards="always" at any width');
+  assert.equal(await element.locator('tbody tr').first().locator('td', { hasText: 'Paid' }).isVisible(), false, 'card: false leaves a column off');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('fields: disabled looks the same in every field (a muted fill and a dashed edge, text at full strength); read-only reads as a value', async () => {
+  const cases = [
+    ['text-field', '.field-control', true], ['select-field', 'select', false], ['time-field', 'input', true], ['date-field', 'input', true],
+    ['password-field', '.password-row', false], ['search-field', '.search-row', false], ['money-input', '.box', true],
+  ];
+  for (const [name, edge, canReadOnly] of cases) {
+    const { page, element, problems } = await open(name);
+    await element.evaluate((el) => { el.disabled = true; });
+    await page.waitForTimeout(400);
+    const disabled = await element.locator(edge).first().evaluate((box) => { const cs = getComputedStyle(box); return { opacity: cs.opacity, edge: cs.borderTopStyle, cursor: cs.cursor }; });
+    assert.deepEqual(disabled, { opacity: '1', edge: 'dashed', cursor: 'not-allowed' }, `${name}: disabled`);
+    if (canReadOnly) {
+      await element.evaluate((el) => { el.disabled = false; el.readonly = true; });
+      await page.waitForTimeout(400); // past the border's transition
+      const readOnly = await element.locator(edge).first().evaluate((box) => { const cs = getComputedStyle(box); return { edge: cs.borderTopColor, fill: cs.backgroundColor }; });
+      assert.deepEqual(readOnly, { edge: 'rgba(0, 0, 0, 0)', fill: 'rgba(0, 0, 0, 0)' }, `${name}: read-only has no box`);
+      assert.equal(await element.locator('input, textarea').first().evaluate((input) => input.readOnly), true, `${name}: and can't be changed`);
+    }
+    assert.deepEqual(problems, [], name);
+    await page.close();
+  }
+});
+
+test('live-pill: a link back with the whole label as its name; a status without an href; a long label shortens; the dot holds still on request', async () => {
+  const { page, element, problems } = await open('live-pill');
+  const link = element.getByRole('link');
+  assert.equal(await link.getAttribute('href'), '#task');
+  assert.equal(await link.getAttribute('aria-label'), 'Working on Service-area map · Towing website rebuild, 12 min');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const fits = await element.evaluate((el) => { const pill = el.querySelector('.live'); const label = el.querySelector('.live-label'); return { pill: pill.getBoundingClientRect().right <= document.documentElement.clientWidth, cut: label.scrollWidth > label.clientWidth }; });
+  assert.deepEqual(fits, { pill: true, cut: true }, 'shortened to fit, not overflowing');
+  await element.evaluate((el) => { el.href = ''; });
+  assert.equal(await element.getByRole('link').count(), 0);
+  assert.match(await element.getByRole('status').textContent(), /Working on Service-area map · Towing website rebuild, · 12 min/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await element.locator('.live-dot').evaluate((dot) => getComputedStyle(dot).animationName), 'none');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('side-nav: the current page is marked and its group open; a group name links while its button only opens; counts are said in words', async () => {
+  const { page, element, problems } = await open('side-nav');
+  await record(element, ['toggle']);
+  assert.equal(await element.getByRole('navigation', { name: 'Main' }).count(), 1);
+  assert.equal(await element.getByRole('link', { name: 'Invoices', exact: true }).getAttribute('aria-current'), 'page');
+  assert.equal(await element.getByRole('link', { name: 'Renewals' }).isVisible(), true, 'the current group starts open');
+  assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), false, 'the others start closed');
+  assert.equal(await element.getByRole('link', { name: 'Overdue invoices' }).isVisible(), true, 'unless a group says open');
+  assert.equal(await element.getByRole('link', { name: 'Work', exact: true }).getAttribute('href'), '#tasks', 'a group name is a link to its main page');
+  await element.getByRole('button', { name: 'Open Work' }).click();
+  assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), true, 'its button opens it without leaving');
+  assert.equal(await element.getByRole('button', { name: 'Close Work' }).getAttribute('aria-expanded'), 'true');
+  await element.getByRole('button', { name: 'Growth' }).click();
+  assert.equal(await element.getByRole('link', { name: 'Reviews' }).isVisible(), true, 'a group with no link is its own button');
+  assert.deepEqual(await events(page), [['toggle', { id: 'work', open: true }], ['toggle', { id: 'growth', open: true }]]);
+  assert.equal(await element.locator('a', { hasText: 'Pipeline' }).textContent(), 'Pipeline2 waiting');
+  await element.evaluate((el) => { el.landmark = false; });
+  assert.equal(await element.getByRole('navigation').count(), 0, 'inside another nav it is not a second landmark');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('dashboard-shell: a side-nav in the nav slot replaces the made list, and still folds behind Menu', async () => {
+  const { page, element, problems } = await open('dashboard-shell');
+  await page.addScriptTag({ type: 'module', url: `${site.url}/preview/side-nav.js` }).catch(() => {});
+  await element.evaluate((el) => {
+    const menu = document.createElement('side-nav');
+    menu.slot = 'nav';
+    menu.landmark = false;
+    menu.groups = [{ id: 'home', label: 'Home', href: '#home' }, { id: 'money', label: 'Money', href: '#money', items: [{ id: 'invoices', label: 'Invoices', href: '#invoices' }] }];
+    menu.current = 'invoices';
+    el.append(menu);
+  });
+  await page.waitForTimeout(200);
+  assert.equal(await element.getByRole('button', { name: 'Events' }).count(), 0, 'its own list gives way');
+  assert.equal(await element.locator('nav side-nav').count(), 1, 'the side-nav sits in the sidebar');
+  assert.equal(await element.getByRole('navigation').count(), 1, 'one navigation landmark, the shell\'s');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await element.getByRole('button', { name: 'Menu' }).isVisible(), true);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

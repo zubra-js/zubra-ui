@@ -365,17 +365,17 @@ export const demos = {
     props: {
       selectable: true,
       columns: [
-        { key: 'number', label: 'Invoice', sortable: true },
+        { key: 'number', label: 'Invoice', sortable: true, href: 'link', card: 'title' },
         { key: 'customer', label: 'Customer', sortable: true },
         { key: 'status', label: 'Status', sortable: true },
         { key: 'amount', label: 'Amount', sortable: true, format: 'currency' },
       ],
       rows: [
-        { id: 1, number: 'INV-1042', customer: 'Northwind', status: 'Paid', amount: 1250 },
-        { id: 2, number: 'INV-1043', customer: 'Acme Bakery', status: 'Due', amount: 310.5 },
-        { id: 3, number: 'INV-1044', customer: 'Globex', status: 'Overdue', amount: 4800 },
-        { id: 4, number: 'INV-1045', customer: 'Initech', status: 'Paid', amount: 99 },
-        { id: 5, number: 'INV-1046', customer: 'Umbrella', status: 'Due', amount: 2075 },
+        { id: 1, number: 'INV-1042', link: '#inv-1042', customer: 'Northwind', status: 'Paid', amount: 1250 },
+        { id: 2, number: 'INV-1043', link: '#inv-1043', customer: 'Acme Bakery', status: 'Due', amount: 310.5 },
+        { id: 3, number: 'INV-1044', link: '#inv-1044', customer: 'Globex', status: 'Overdue', amount: 4800 },
+        { id: 4, number: 'INV-1045', link: '#inv-1045', customer: 'Initech', status: 'Paid', amount: 99 },
+        { id: 5, number: 'INV-1046', link: '#inv-1046', customer: 'Umbrella', status: 'Due', amount: 2075 },
       ],
     },
     events: ['selectedchange', 'sortchange'],
@@ -387,6 +387,33 @@ export const demos = {
   'empty-state': {
     attrs: { heading: 'No invoices yet' },
     html: 'Invoices you send show up here, with who has paid.\n<action-button slot="actions">Create an invoice</action-button>',
+  },
+  'page-header': {
+    attrs: { heading: 'Invoices', subtitle: 'What clients owe, and what came in this month.' },
+    html: '<nav slot="breadcrumb" aria-label="Breadcrumb" class="demo-crumbs"><a href="#money">Money</a> › <span aria-current="page">Invoices</span></nav>\n<action-button slot="actions" variant="outline">Export</action-button>\n<action-button slot="primary">New invoice</action-button>',
+  },
+  'record-summary': {
+    attrs: { heading: 'Better Days Towing', status: 'Active client', 'status-variant': 'success', contact: 'Stacy Roberts · 301-555-0142' },
+    props: { facts: [{ label: 'Open deals', value: '1', href: '#deals' }, { label: 'Active projects', value: '1', href: '#projects' }, { label: 'Owed', value: '$1,600.00', href: '#money' }, { label: 'Next call', value: '' }] },
+    html: '<action-button slot="actions" variant="outline">Edit</action-button>',
+  },
+  'live-pill': {
+    attrs: { label: 'Working on Service-area map · Towing website rebuild', time: '12 min', href: '#task', tone: 'primary' },
+  },
+  'side-nav': {
+    attrs: { label: 'Main', 'count-label': 'waiting' },
+    props: {
+      current: 'invoices',
+      groups: [
+        { id: 'home', label: 'Home', href: '#home' },
+        { id: 'clients', label: 'Clients', href: '#clients', items: [{ id: 'pipeline', label: 'Pipeline', href: '#pipeline', count: 2 }, { id: 'client-list', label: 'Clients', href: '#clients' }, { id: 'proposals', label: 'Proposals', href: '#proposals' }] },
+        { id: 'work', label: 'Work', href: '#tasks', items: [{ id: 'tasks', label: 'Tasks', href: '#tasks' }, { id: 'projects', label: 'Projects', href: '#projects' }, { id: 'time', label: 'Time', href: '#time' }] },
+        { id: 'money', label: 'Money', href: '#invoices', items: [{ id: 'invoices', label: 'Invoices', href: '#invoices' }, { id: 'renewals', label: 'Renewals', href: '#renewals' }, { id: 'profit', label: 'Profit and loss', href: '#profit' }] },
+        { id: 'growth', label: 'Growth', items: [{ id: 'newsletter', label: 'Newsletter', href: '#newsletter' }, { id: 'reviews', label: 'Reviews', href: '#reviews' }] },
+        { id: 'pinned', label: 'Pinned', open: true, items: [{ id: 'pin-overdue', label: 'Overdue invoices', href: '#overdue' }] },
+      ],
+    },
+    events: ['toggle'],
   },
   'stat-card': {
     attrs: { label: 'Monthly revenue', value: '$48,210', period: 'vs last month' },

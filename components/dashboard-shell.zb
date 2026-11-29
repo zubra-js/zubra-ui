@@ -7,6 +7,8 @@
   page scroll inside it.
   @slot - The page's content.
   @slot actions - Buttons in the top bar, before the user menu.
+  @slot nav - A menu of your own for the sidebar, such as a `side-nav` with grouped hubs, in place
+    of the list `nav` makes.
   @fires currentchange - A section was chosen; `detail` is its id.
   @fires menuselect - A user menu item was picked; `detail` is its value.
 -->
@@ -16,6 +18,7 @@
 
   const navId = id()
   const hasActions = hasSlot('actions')
+  const ownNav = hasSlot('nav')
   let menuOpen = false
   let menuButton = null
   const section = nav.find((item) => item.id === current)
@@ -42,6 +45,10 @@
   .shell { display: grid; grid-template: "nav main" 1fr / 14rem 1fr; height: var(--shell-height, 32rem); border: 1px solid var(--border, #e4e4e7); border-radius: calc(var(--radius, 0.625rem) + 4px); overflow: hidden; background: var(--background, #fff); color: var(--foreground, #09090b); }
   nav { grid-area: nav; display: flex; flex-direction: column; gap: 0.25rem; min-height: 0; padding: 1rem 0.75rem; overflow-y: auto; border-right: 1px solid var(--border, #e4e4e7); background: var(--muted, #f4f4f5); }
   .shell-brand { margin: 0 0 0.75rem; padding: 0 0.5rem; font-weight: 750; font-size: 1.05rem; }
+  /* The sidebar's scrollbar is thin, and only there while the pointer or the keyboard is in it. */
+  nav { scrollbar-width: thin; scrollbar-color: transparent transparent; scrollbar-gutter: stable; overscroll-behavior: contain; }
+  nav:hover, nav:focus-within { scrollbar-color: color-mix(in oklab, var(--muted-foreground, #71717a) 45%, transparent) transparent; }
+  @media (forced-colors: active) { nav { scrollbar-color: auto; } }
   nav ul { display: grid; gap: 0.15rem; margin: 0; padding: 0; list-style: none; }
   nav a, nav button { display: block; width: 100%; box-sizing: border-box; padding: 0.5rem 0.65rem; border: 0; border-radius: calc(var(--radius, 0.625rem) - 2px); background: none; color: inherit; font: inherit; font-size: 0.925rem; text-align: left; text-decoration: none; cursor: pointer; }
   nav a:hover, nav button:hover { background: color-mix(in oklab, var(--foreground, #09090b) 7%, transparent); }
@@ -72,22 +79,27 @@
   <div class="shell" class:shell-open={menuOpen} onkeydown.escape={closeMenu}>
     <nav id={navId} aria-label={product || "Sections"}>
       <p zb-if={product} class="shell-brand">{product}</p>
-      <ul>
-        <zb-each items={nav} as="item" key={item.id}>
-          <li>
-            <zb-if test={item.href}>
-              <a href={item.href} aria-current={item.id === current ? "page" : null} onclick={(event) => choose(event, item)}>{item.label}</a>
-              <zb-else>
-                <button type="button" aria-current={item.id === current ? "page" : null} onclick={(event) => choose(event, item)}>{item.label}</button>
-              </zb-else>
-            </zb-if>
-          </li>
-        </zb-each>
-      </ul>
+      <zb-if test={ownNav}>
+        <zb-slot name="nav"></zb-slot>
+        <zb-else>
+        <ul>
+          <zb-each items={nav} as="item" key={item.id}>
+            <li>
+              <zb-if test={item.href}>
+                <a href={item.href} aria-current={item.id === current ? "page" : null} onclick={(event) => choose(event, item)}>{item.label}</a>
+                <zb-else>
+                  <button type="button" aria-current={item.id === current ? "page" : null} onclick={(event) => choose(event, item)}>{item.label}</button>
+                </zb-else>
+              </zb-if>
+            </li>
+          </zb-each>
+        </ul>
+        </zb-else>
+      </zb-if>
     </nav>
     <div class="shell-main">
       <header>
-        <button zb-if={nav.length} type="button" class="shell-menu-button" ref={menuButton} aria-controls={navId} aria-expanded={menuOpen ? "true" : "false"} onclick={() => (menuOpen = !menuOpen)}>Menu</button>
+        <button zb-if={nav.length || ownNav} type="button" class="shell-menu-button" ref={menuButton} aria-controls={navId} aria-expanded={menuOpen ? "true" : "false"} onclick={() => (menuOpen = !menuOpen)}>Menu</button>
         <h1>{heading || section?.label || ""}</h1>
         <div zb-if={hasActions} class="shell-actions"><zb-slot name="actions"></zb-slot></div>
         <dropdown-menu zb-if={menu.length} label={user} items={menu} onitemselect={(event) => emit('menuselect', event.detail)}></dropdown-menu>

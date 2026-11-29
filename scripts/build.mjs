@@ -153,5 +153,9 @@ write('r/registry.json', {
   homepage: baseUrl,
   items: items.map(({ $schema, files, ...item }) => ({ ...item, files: files.map(({ content, ...rest }) => rest) })),
 });
+// Install by name instead of by URL: the namespaces for shadcn's `registries` (in components.json,
+// or in shadcn's public directory), so `npx shadcn add @zubra/toggle-switch` finds the same items.
+export const NAMESPACES = { '@zubra': 'r/{name}.json', '@zubra-element': 'r/element/{name}.json', '@zubra-src': 'r/src/{name}.json' };
+write('r/registries.json', Object.fromEntries(Object.entries(NAMESPACES).map(([alias, path]) => [alias, `${baseUrl}/${path}`])));
 // The site (index and component pages) is scripts/site.mjs, which runs after this.
 console.log(`zubra-ui: ${components.length} components (${plainElements.size} also as plain elements) → ${out} (registry at ${baseUrl}/r/)`);

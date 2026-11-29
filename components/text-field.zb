@@ -35,7 +35,9 @@
   .field-control::placeholder { color: var(--muted-foreground, #71717a); }
   .field-control:focus-visible { outline: none; border-color: var(--ring, #a1a1aa); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, #a1a1aa) 40%, transparent); }
   .field-control[aria-invalid=true], .field-control[aria-invalid=true]:focus-visible { border-color: var(--destructive, #dc2626); }
-  .field-control:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  .field-control:disabled { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
+  .field-control[readonly]:not(:disabled) { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; }
   .field-error { margin: 0; font-size: 0.85rem; color: var(--destructive, #dc2626); }
   .field-error:empty { display: none; }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; } }

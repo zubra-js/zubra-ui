@@ -1,0 +1,88 @@
+<!--
+  An app's main menu in its sidebar, with links grouped into sections (hubs) that open and close.
+  `groups` is `[{ id, label, href?, count?, items: [{ id, label, href, count? }] }]`; a group with no
+  `items` is a single link. `current` is the id of the page you're on: its link is marked
+  `aria-current="page"` and its group starts open (the others start closed, unless `open`). A group with an
+  `href` has its name as a link to its main page, beside a button that only opens or closes it, so
+  one click both opens a hub and lands somewhere useful; a group without one has its name as the
+  button. `count` adds a small number after a name (unread, waiting), said in words with `count-label`.
+  Inside a nav of its own (a `dashboard-shell`'s sidebar), set `landmark={false}` so it isn't a
+  second navigation landmark.
+  @fires toggle - A group opened or closed; `detail` is `{ id, open }`.
+-->
+<script>
+  import { emit, id } from '@zubra/runtime'
+
+  const uid = id()
+  // Plain loops and comparisons, so the server works out which groups are open and the page
+  // arrives with them already open or closed.
+  function ownerOf(pageId) {
+    for (const group of groups) {
+      if (group.id === pageId) return group.id
+      for (const item of group.items || []) {
+        if (item.id === pageId) return group.id
+      }
+    }
+    return ""
+  }
+  /** Groups opened or closed by hand; the rest follow `current`. */
+  let chosen = {}
+  function isOpen(group) {
+    if (chosen[group.id] === true) return true
+    if (chosen[group.id] === false) return false
+    if (group.open) return true
+    return group.id === ownerOf(current)
+  }
+  const listId = (group) => `${uid}-${group.id}`
+  function flip(group) {
+    const open = !isOpen(group)
+    chosen = { ...chosen, [group.id]: open }
+    emit('toggle', { id: group.id, open })
+  }
+</script>
+<style>
+  :host { display: block; }
+  nav { display: block; }
+  ul { display: grid; gap: 0.1rem; margin: 0; padding: 0; list-style: none; }
+  ul[hidden] { display: none; }
+  .side-group > ul { margin: 0.1rem 0 0.35rem 0.6rem; padding-left: 0.6rem; border-left: 1px solid color-mix(in oklab, currentColor 15%, transparent); }
+  .side-head { display: flex; align-items: center; gap: 0.15rem; }
+  a, button { display: flex; align-items: center; gap: 0.5rem; box-sizing: border-box; min-height: 2.25rem; padding: 0.4rem 0.6rem; border: 0; border-radius: calc(var(--radius, 0.625rem) - 2px); background: none; color: inherit; font: inherit; font-size: 0.925rem; text-align: left; text-decoration: none; cursor: pointer; }
+  .side-head > a, .side-head > .side-name { flex: 1; min-width: 0; font-weight: 650; }
+  .side-group li a { width: 100%; }
+  a:hover, button:hover { background: color-mix(in oklab, currentColor 8%, transparent); }
+  [aria-current=page] { background: color-mix(in oklab, currentColor 12%, transparent); font-weight: 650; }
+  a:focus-visible, button:focus-visible { outline: 2px solid var(--ring, #a1a1aa); outline-offset: 1px; }
+  .side-label { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .side-count { flex: none; min-width: 1.25rem; padding: 0 0.35rem; border-radius: 999px; background: color-mix(in oklab, currentColor 14%, transparent); font-size: 0.75rem; font-weight: 700; text-align: center; }
+  .side-toggle { flex: none; justify-content: center; width: 2.25rem; padding: 0; }
+  .side-chevron { width: 0.5rem; height: 0.5rem; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; opacity: 0.7; rotate: -45deg; transition: rotate var(--duration-fast, 150ms) var(--ease-out, ease-out); }
+  [aria-expanded=true] .side-chevron { rotate: 45deg; }
+  .side-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0s !important; animation-duration: 0s !important; animation-iteration-count: 1 !important; } }
+</style>
+<side-nav groups={[]} current="" label="Main" count-label="waiting" landmark={true}>
+  <nav role={landmark ? null : "none"} aria-label={landmark ? label : null}>
+    <ul>
+      <zb-each items={groups} as="group" key={group.id}>
+        <li class="side-group">
+          <zb-if test={!(group.items ?? []).length}>
+            <a href={group.href} aria-current={group.id === current ? "page" : null}><span class="side-label">{group.label}</span><span zb-if={group.count} class="side-count">{group.count}<span class="side-sr"> {countLabel}</span></span></a>
+            <zb-else>
+              <div class="side-head">
+                <a zb-if={group.href} href={group.href} aria-current={group.id === current ? "page" : null}><span class="side-label">{group.label}</span><span zb-if={group.count} class="side-count">{group.count}<span class="side-sr"> {countLabel}</span></span></a>
+                <button zb-if={group.href} type="button" class="side-toggle" aria-expanded={isOpen(group) ? "true" : "false"} aria-controls={listId(group)} onclick={() => flip(group)}><span class="side-chevron" aria-hidden="true"></span><span class="side-sr">{isOpen(group) ? "Close" : "Open"} {group.label}</span></button>
+                <button zb-else type="button" class="side-name" aria-expanded={isOpen(group) ? "true" : "false"} aria-controls={listId(group)} onclick={() => flip(group)}><span class="side-label">{group.label}</span><span zb-if={group.count} class="side-count">{group.count}<span class="side-sr"> {countLabel}</span></span><span class="side-chevron" aria-hidden="true"></span></button>
+              </div>
+              <ul id={listId(group)} hidden={!isOpen(group)}>
+                <zb-each items={group.items} as="item" key={item.id}>
+                  <li><a href={item.href} aria-current={item.id === current ? "page" : null}><span class="side-label">{item.label}</span><span zb-if={item.count} class="side-count">{item.count}<span class="side-sr"> {countLabel}</span></span></a></li>
+                </zb-each>
+              </ul>
+            </zb-else>
+          </zb-if>
+        </li>
+      </zb-each>
+    </ul>
+  </nav>
+</side-nav>

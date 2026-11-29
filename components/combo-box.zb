@@ -49,6 +49,9 @@
   li { padding: 0.4rem 0.6rem; border-radius: calc(var(--radius, 0.625rem) * 0.64); cursor: pointer; }
   li[data-highlighted] { background: var(--accent, #f2f4f8); }
   li[data-state=checked] { font-weight: 700; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  [data-part=control]:has(input:disabled) { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
+  input:disabled { background: transparent; color: inherit; cursor: not-allowed; }
 </style>
 <combo-box form-associated value:model="" label="" placeholder="" items={[]} disabled={false}>
   <div {...api.getRootProps()}>

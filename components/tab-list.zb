@@ -5,6 +5,9 @@
   the focused tab is chosen as it moves, unless `manual`, where Enter or Space chooses it.
   `tabs` is `[{ value, label }]`; `value` is two-way and defaults to the first tab. A panel added
   later, or whose `data-tab` changes (as a framework's `if` or router does), is set up as it comes.
+  Tabs that are pages: give each tab an `href` (`[{ value, label, href }]`) and they're links in a
+  `nav` instead, the one for `value` marked `aria-current="page"`, with no panels to switch. Either
+  way the tabs stay on one row: when they don't fit they scroll sideways, with the chosen one in view.
   @slot - The panels.
   @fires valuechange - Another tab was chosen; `detail` is its value.
 -->
@@ -16,6 +19,9 @@
   const element = host()
   const current = value || tabs[0]?.value || ""
   let list = null
+  let links = null
+  /** Tabs that are pages are links, and there are no panels to switch. */
+  const asLinks = tabs.some((tab) => tab.href)
   /** Counts changes to the panels themselves: one added or taken away, or its `data-tab` changed. */
   let panelChanges = 0
 
@@ -49,7 +55,15 @@
     return () => watch.disconnect()
   })
 
-  onMount(() => rovingFocus(list, {
+  // The chosen tab is in view when the row scrolls (sideways only: the page doesn't move).
+  onMount(() => {
+    const row = list || links
+    const chosen = row?.querySelector('[aria-selected=true], [aria-current=page]')
+    if (!row || !chosen || row.scrollWidth <= row.clientWidth) return
+    row.scrollLeft = chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2
+  })
+
+  onMount(() => list && rovingFocus(list, {
     selector: "[role=tab]",
     orientation: "horizontal",
     onMove: (tab) => { if (!manual) value = tab.dataset.value },
@@ -57,10 +71,14 @@
 </script>
 <style>
   :host { display: block; }
-  [role=tablist] { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--border, #dde); }
-  [role=tab] { padding: 0.55rem 0.9rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted-foreground, #667085); font: inherit; font-weight: 600; cursor: pointer; }
-  [role=tab][aria-selected=true] { color: var(--foreground, #1d2130); border-bottom-color: var(--primary, #36c); }
-  [role=tab]:focus-visible { outline: 2px solid var(--primary, #36c); outline-offset: -2px; border-radius: calc(var(--radius, 0.625rem) * 0.48); }
+  /* One row that scrolls sideways when the tabs don't fit, rather than wrapping onto a second line. */
+  [role=tablist], .tab-links { display: flex; gap: 0.25rem; margin: 0; padding: 0; list-style: none; border-bottom: 1px solid var(--border, #dde); overflow-x: auto; scrollbar-width: none; overscroll-behavior-x: contain; }
+  [role=tablist]::-webkit-scrollbar, .tab-links::-webkit-scrollbar { display: none; }
+  .tab-links li { display: flex; flex: none; }
+  [role=tab], .tab-links a { flex: none; padding: 0.55rem 0.9rem; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; background: none; color: var(--muted-foreground, #667085); font: inherit; font-weight: 600; white-space: nowrap; text-decoration: none; cursor: pointer; }
+  [role=tab][aria-selected=true], .tab-links [aria-current=page] { color: var(--foreground, #1d2130); border-bottom-color: var(--primary, #36c); }
+  .tab-links a:hover { color: var(--foreground, #1d2130); }
+  [role=tab]:focus-visible, .tab-links a:focus-visible { outline: 2px solid var(--primary, #36c); outline-offset: -2px; border-radius: calc(var(--radius, 0.625rem) * 0.48); }
   [role=tabpanel] { padding: 1rem 0.25rem; }
   /* The panel a tab shows fades up into place. */
   [role=tabpanel]:not([hidden]) { animation: panel-in var(--duration-normal, 200ms) var(--ease-out, ease-out); }
@@ -69,7 +87,14 @@
   [role=tabpanel]:focus-visible { outline: 2px solid var(--primary, #36c); outline-offset: 2px; }
 </style>
 <tab-list value:model="" tabs={[]} label="" manual={false}>
-  <div role="tablist" aria-label={label || null} ref={list}>
+  <nav zb-if={asLinks} aria-label={label || null}>
+    <ul class="tab-links" ref={links}>
+      <zb-each items={tabs} as="tab" key={tab.value}>
+        <li><a href={tab.href} aria-current={tab.value === current ? "page" : null}>{tab.label}</a></li>
+      </zb-each>
+    </ul>
+  </nav>
+  <div zb-else role="tablist" aria-label={label || null} ref={list}>
     <zb-each items={tabs} as="tab" key={tab.value}>
       <button type="button" role="tab" id={tabId(tab.value)} data-value={tab.value} aria-selected={tab.value === current ? "true" : "false"} tabindex={tab.value === current ? 0 : -1} onclick={() => (value = tab.value)}>{tab.label}</button>
     </zb-each>

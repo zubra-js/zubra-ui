@@ -1,0 +1,68 @@
+<!--
+  The top of one record's page (a client, a project, an order): its name, a status, a line saying
+  who to talk to, and up to four facts that answer "where does this stand?". `facts` is
+  `[{ label, value, href? }]`; a fact with an `href` is a link, and an empty value shows a dash, so
+  the facts keep their places. `status` shows as a badge in `status-variant` (as status-badge's
+  `variant`). The name is the page's `h1`, or `h2` with `level={2}`. Facts sit in a row, and in a
+  2 by 2 grid in a narrow space (it measures itself, not the screen).
+  @slot actions - What can be done to the record, such as an Edit `action-button`.
+  @slot breadcrumb - Where the record sits, such as a `breadcrumb-trail`.
+-->
+<script>
+  import { hasSlot } from '@zubra/runtime'
+  import './status-badge.zb'
+
+  const actions = hasSlot('actions')
+  const crumbs = hasSlot('breadcrumb')
+  const shown = facts.slice(0, 4)
+</script>
+<style>
+  :host { display: block; container-type: inline-size; }
+  .record { display: grid; gap: 0.9rem; padding: 1.1rem 1.25rem; border: 1px solid var(--border, #e4e4e7); border-radius: var(--radius, 0.625rem); background: var(--card, #fff); color: var(--card-foreground, #18181b); }
+  .record-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem 1.5rem; }
+  .record-who { display: grid; gap: 0.3rem; min-width: 0; }
+  .record-name { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.65rem; }
+  h1, h2 { margin: 0; font-size: 1.5rem; font-weight: 750; letter-spacing: -0.015em; line-height: 1.2; overflow-wrap: anywhere; }
+  h2 { font-size: 1.25rem; }
+  .record-contact { margin: 0; color: color-mix(in oklab, var(--muted-foreground, #71717a) 75%, var(--foreground, #18181b)); }
+  .record-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; flex: none; }
+  dl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin: 0; padding-top: 0.9rem; border-top: 1px solid var(--border, #e4e4e7); }
+  .record-fact { display: grid; gap: 0.15rem; min-width: 0; }
+  dt { font-size: 0.8rem; font-weight: 600; color: color-mix(in oklab, var(--muted-foreground, #71717a) 75%, var(--foreground, #18181b)); }
+  dd { margin: 0; font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+  dd a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in oklab, currentColor 35%, transparent); text-underline-offset: 0.2em; }
+  dd a:hover { text-decoration-color: currentColor; }
+  dd a:focus-visible { outline: 2px solid var(--ring, #a1a1aa); outline-offset: 2px; border-radius: 2px; }
+  @container (max-width: 36rem) {
+    .record-top { flex-direction: column; align-items: stretch; }
+    dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    h1 { font-size: 1.3rem; }
+  }
+</style>
+<record-summary heading="" status="" status-variant="neutral" contact="" facts={[]} level={1}>
+  <section class="record" aria-label={heading || null}>
+    <div zb-if={crumbs}><zb-slot name="breadcrumb"></zb-slot></div>
+    <div class="record-top">
+      <div class="record-who">
+        <div class="record-name">
+          <h2 zb-if={level === 2}>{heading}</h2>
+          <h1 zb-else>{heading}</h1>
+          <status-badge zb-if={status} variant={statusVariant}>{status}</status-badge>
+        </div>
+        <p zb-if={contact} class="record-contact">{contact}</p>
+      </div>
+      <div zb-if={actions} class="record-actions"><zb-slot name="actions"></zb-slot></div>
+    </div>
+    <dl zb-if={shown.length}>
+      <zb-each items={shown} as="fact" key={fact.label}>
+        <div class="record-fact">
+          <dt>{fact.label}</dt>
+          <dd>
+            <a zb-if={fact.href && fact.value !== "" && fact.value != null} href={fact.href}>{fact.value}</a>
+            <span zb-else>{fact.value === "" || fact.value == null ? "—" : fact.value}</span>
+          </dd>
+        </div>
+      </zb-each>
+    </dl>
+  </section>
+</record-summary>
