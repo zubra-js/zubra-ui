@@ -1784,3 +1784,26 @@ test('data-table: a column can link its cells; in a narrow space each row is a c
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('fields: disabled looks the same in every field (a muted fill and a dashed edge, text at full strength); read-only reads as a value', async () => {
+  const cases = [
+    ['text-field', '.field-control', true], ['select-field', 'select', false], ['time-field', 'input', true], ['date-field', 'input', true],
+    ['password-field', '.password-row', false], ['search-field', '.search-row', false], ['money-input', '.box', true],
+  ];
+  for (const [name, edge, canReadOnly] of cases) {
+    const { page, element, problems } = await open(name);
+    await element.evaluate((el) => { el.disabled = true; });
+    await page.waitForTimeout(400);
+    const disabled = await element.locator(edge).first().evaluate((box) => { const cs = getComputedStyle(box); return { opacity: cs.opacity, edge: cs.borderTopStyle, cursor: cs.cursor }; });
+    assert.deepEqual(disabled, { opacity: '1', edge: 'dashed', cursor: 'not-allowed' }, `${name}: disabled`);
+    if (canReadOnly) {
+      await element.evaluate((el) => { el.disabled = false; el.readonly = true; });
+      await page.waitForTimeout(400); // past the border's transition
+      const readOnly = await element.locator(edge).first().evaluate((box) => { const cs = getComputedStyle(box); return { edge: cs.borderTopColor, fill: cs.backgroundColor }; });
+      assert.deepEqual(readOnly, { edge: 'rgba(0, 0, 0, 0)', fill: 'rgba(0, 0, 0, 0)' }, `${name}: read-only has no box`);
+      assert.equal(await element.locator('input, textarea').first().evaluate((input) => input.readOnly), true, `${name}: and can't be changed`);
+    }
+    assert.deepEqual(problems, [], name);
+    await page.close();
+  }
+});

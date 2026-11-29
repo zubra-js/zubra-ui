@@ -49,7 +49,9 @@
   input::-webkit-search-cancel-button { display: none; }
   input:focus-visible { outline: none; }
   input::placeholder { color: var(--muted-foreground, #71717a); }
-  input:disabled { opacity: 0.55; cursor: not-allowed; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  .search-row:has(input:disabled) { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
+  input:disabled { background: transparent; color: inherit; cursor: not-allowed; }
   button { flex: none; width: 1.75rem; height: 1.75rem; margin-right: 0.3rem; border: 0; border-radius: 50%; background: none; color: inherit; font-size: 1.15rem; line-height: 1; cursor: pointer; }
   button:hover { background: var(--accent, #f4f4f5); }
   button:focus-visible { outline: 2px solid var(--ring, #a1a1aa); outline-offset: 1px; }

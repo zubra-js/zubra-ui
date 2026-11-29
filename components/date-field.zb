@@ -19,11 +19,14 @@
   input { width: 100%; box-sizing: border-box; padding: 0.5rem 0.75rem; border: 1px solid var(--input, #e4e4e7); border-radius: calc(var(--radius, 0.625rem) - 2px); background: var(--background, #fff); color: var(--foreground, #18181b); font: inherit; color-scheme: inherit; }
   input:focus-visible { outline: none; border-color: var(--ring, #a1a1aa); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ring, #a1a1aa) 40%, transparent); }
   input:user-invalid { border-color: var(--destructive, #dc2626); }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  input:disabled { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
+  input[readonly]:not(:disabled) { background: transparent; border-color: transparent; box-shadow: none; padding-inline: 0; }
 </style>
-<date-field value:model="" label="Date" description="" name="" min="" max="" required={false} disabled={false}>
+<date-field value:model="" label="Date" description="" name="" min="" max="" required={false} disabled={false} readonly={false}>
   <div class="datefield">
     <label for={inputId}>{label}</label>
     <p zb-if={description} class="datefield-help" id={helpId}>{description}</p>
-    <input id={inputId} type="date" name={name || null} min={min || null} max={max || null} required={required} disabled={disabled} aria-describedby={description ? helpId : null} value={value} onchange={(event) => (value = event.target.value)}>
+    <input id={inputId} type="date" name={name || null} min={min || null} max={max || null} required={required} disabled={disabled} readonly={readonly} aria-describedby={description ? helpId : null} value={value} onchange={(event) => (value = event.target.value)}>
   </div>
 </date-field>

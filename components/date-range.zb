@@ -46,6 +46,8 @@
   .error { flex-basis: 100%; margin: 0; color: var(--destructive, #d92d20); font-size: 0.875rem; }
   .error:empty { display: none; }
   .nights { padding: 0.55rem 0.8rem; border-radius: 999px; background: var(--chip, var(--secondary, #f4f4f5)); color: var(--chip-ink, var(--secondary-foreground, #18181b)); font-weight: 700; white-space: nowrap; }
+  /* Disabled reads as not editable at a glance (a muted fill and a dashed edge) without fading its text below contrast; read-only reads as a value. Every field does the same. */
+  input:disabled { opacity: 1; background: color-mix(in oklab, var(--muted, #f4f4f5) 75%, var(--background, #fff)); color: color-mix(in oklab, var(--muted-foreground, #71717a) 80%, var(--foreground, #18181b)); border-style: dashed; cursor: not-allowed; }
 </style>
 <date-range form-associated value:model={{ start: "", end: "" }} min="" disabled={false}>
   <label for={startId}>Check-in
