@@ -1710,3 +1710,49 @@ test('record-summary: name, status and facts, links where given, a dash for an e
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('tab-list: tabs that are pages are links with the current one marked; tabs stay on one row and scroll, the chosen one in view', async () => {
+  const { page, element, problems } = await open('tab-list');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const pages = ['Overview', 'Deals and proposals', 'Projects', 'Money', 'Website', 'Portal and settings'];
+  await element.evaluate((el, pages) => {
+    el.tabs = pages.map((label, i) => ({ value: `t${i}`, label, href: `#t${i}` }));
+    el.value = 't4';
+  }, pages);
+  assert.equal(await element.getByRole('tab').count(), 0, 'links, not tabs');
+  assert.equal(await element.getByRole('navigation').getAttribute('aria-label'), 'Account');
+  assert.deepEqual(await element.getByRole('link').allTextContents(), pages);
+  assert.equal(await element.getByRole('link', { name: 'Website' }).getAttribute('aria-current'), 'page');
+  assert.equal(await element.getByRole('link', { name: 'Money' }).getAttribute('aria-current'), null);
+  const row = await element.locator('.tab-links').evaluate((ul) => {
+    const tops = new Set([...ul.querySelectorAll('a')].map((a) => Math.round(a.getBoundingClientRect().top)));
+    return { rows: tops.size, scrolls: ul.scrollWidth > ul.clientWidth };
+  });
+  assert.deepEqual(row, { rows: 1, scrolls: true }, 'one row that scrolls, never two');
+  // Panel tabs are unchanged, and scroll the same way.
+  await page.reload({ waitUntil: 'networkidle' });
+  const fresh = page.locator('[data-preview="tab-list"] tab-list');
+  await fresh.getByRole('tab', { name: 'Billing' }).click();
+  assert.equal(await fresh.getByRole('tab', { name: 'Billing' }).getAttribute('aria-selected'), 'true');
+  assert.equal(await fresh.locator('[role=tablist]').evaluate((list) => getComputedStyle(list).overflowX), 'auto');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('tab-list: page tabs load with the current one scrolled into view', async () => {
+  const { page, problems } = await open('tab-list');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const inView = await page.evaluate(async () => {
+    const tabs = document.createElement('tab-list');
+    tabs.tabs = ['One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight'].map((label, i) => ({ value: String(i), label: `${label} things`, href: `#${i}` }));
+    tabs.value = '7';
+    document.querySelector('[data-preview="tab-list"]').append(tabs);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    const row = tabs.querySelector('.tab-links').getBoundingClientRect();
+    const current = tabs.querySelector('[aria-current=page]').getBoundingClientRect();
+    return current.left >= row.left - 1 && current.right <= row.right + 1;
+  });
+  assert.equal(inView, true);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

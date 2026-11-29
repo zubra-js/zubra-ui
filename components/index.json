@@ -296,7 +296,7 @@
     {
       "name": "tab-list",
       "category": "widget",
-      "description": "Tabs: a tab list and the panels it switches between. The panels are the slotted elements with a `data-tab` attribute matching a tab's value; they get role=tabpanel, are labelled by their tab, and are hidden unless chosen. Arrow keys, Home and End move between the tabs (one tab stop), and the focused tab is chosen as it moves, unless `manual`, where Enter or Space chooses it. `tabs` is `[{ value, label }]`; `value` is two-way and defaults to the first tab.",
+      "description": "Tabs: a tab list and the panels it switches between. The panels are the slotted elements with a `data-tab` attribute matching a tab's value; they get role=tabpanel, are labelled by their tab, and are hidden unless chosen. Arrow keys, Home and End move between the tabs (one tab stop), and the focused tab is chosen as it moves, unless `manual`, where Enter or Space chooses it. `tabs` is `[{ value, label }]`; `value` is two-way and defaults to the first tab. Tabs that are pages: give each an `href` and they are links in a nav, the current one marked `aria-current=\"page\"`. Either way the tabs stay on one row and scroll sideways when they don't fit, with the chosen one in view.",
       "files": [
         "tab-list.zb"
       ],
