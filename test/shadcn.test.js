@@ -281,3 +281,25 @@ createRoot(document.getElementById('root')).render(<main className="p-8">
   assert.deepEqual(problems, []);
   await close();
 });
+
+// With a components.json, shadcn reads its config (and fetches its colour presets from ui.shadcn.com),
+// so this needs the full minimal config and a jsconfig for the `@/` path, as any shadcn project has.
+test('by name instead of URL: with the @zubra registries in components.json, `shadcn add @zubra/<name>` installs the same items', { skip: !shadcnReachable && 'ui.shadcn.com is not reachable from here' }, async () => {
+  const registries = JSON.parse(readFileSync(join(root, 'dist/r/registries.json'), 'utf8'));
+  assert.deepEqual(Object.keys(registries), ['@zubra', '@zubra-element', '@zubra-src']);
+  for (const template of Object.values(registries)) assert.match(template, /\{name\}\.json$/);
+  const dir = project('alias', {
+    'package.json': JSON.stringify({ name: 'alias', private: true, type: 'module' }),
+    'jsconfig.json': JSON.stringify({ compilerOptions: { baseUrl: '.', paths: { '@/*': ['./src/*'] } } }),
+    'components.json': JSON.stringify({
+      $schema: 'https://ui.shadcn.com/schema.json', style: 'new-york', rsc: false, tsx: false,
+      tailwind: { config: '', css: '', baseColor: 'neutral', cssVariables: true },
+      aliases: { components: '@/components', utils: '@/lib/utils' },
+      registries,
+    }),
+  });
+  await run(npx, ['-y', SHADCN, 'add', '@zubra/page-header', '@zubra-src/live-pill', '--yes'], dir);
+  assert.ok(existsSync(join(dir, 'src/components/zubra/page-header.js')), 'the compiled component by its alias');
+  assert.ok(existsSync(join(dir, 'src/components/zubra/theme.css')), 'with its theme');
+  assert.ok(existsSync(join(dir, 'src/components/live-pill.zb')), 'and the .zb source by @zubra-src');
+});
