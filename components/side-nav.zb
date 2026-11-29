@@ -2,7 +2,7 @@
   An app's main menu in its sidebar, with links grouped into sections (hubs) that open and close.
   `groups` is `[{ id, label, href?, count?, items: [{ id, label, href, count? }] }]`; a group with no
   `items` is a single link. `current` is the id of the page you're on: its link is marked
-  `aria-current="page"` and its group starts open (the others start closed). A group with an
+  `aria-current="page"` and its group starts open (the others start closed, unless `open`). A group with an
   `href` has its name as a link to its main page, beside a button that only opens or closes it, so
   one click both opens a hub and lands somewhere useful; a group without one has its name as the
   button. `count` adds a small number after a name (unread, waiting), said in words with `count-label`.
@@ -17,7 +17,7 @@
   const owner = (pageId) => groups.find((group) => group.id === pageId || (group.items ?? []).some((item) => item.id === pageId))?.id ?? ""
   /** Groups opened or closed by hand; the rest follow `current`. */
   let chosen = {}
-  const isOpen = (group) => (group.id in chosen ? chosen[group.id] : group.id === owner(current))
+  const isOpen = (group) => (group.id in chosen ? chosen[group.id] : Boolean(group.open) || group.id === owner(current))
   const listId = (group) => `${uid}-${group.id}`
   function flip(group) {
     const open = !isOpen(group)

@@ -1832,6 +1832,7 @@ test('side-nav: the current page is marked and its group open; a group name link
   assert.equal(await element.getByRole('link', { name: 'Invoices' }).getAttribute('aria-current'), 'page');
   assert.equal(await element.getByRole('link', { name: 'Renewals' }).isVisible(), true, 'the current group starts open');
   assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), false, 'the others start closed');
+  assert.equal(await element.getByRole('link', { name: 'Overdue invoices' }).isVisible(), true, 'unless a group says open');
   assert.equal(await element.getByRole('link', { name: 'Work', exact: true }).getAttribute('href'), '#tasks', 'a group name is a link to its main page');
   await element.getByRole('button', { name: 'Open Work' }).click();
   assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), true, 'its button opens it without leaving');

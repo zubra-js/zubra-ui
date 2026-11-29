@@ -410,6 +410,7 @@ export const demos = {
         { id: 'work', label: 'Work', href: '#tasks', items: [{ id: 'tasks', label: 'Tasks', href: '#tasks' }, { id: 'projects', label: 'Projects', href: '#projects' }, { id: 'time', label: 'Time', href: '#time' }] },
         { id: 'money', label: 'Money', href: '#invoices', items: [{ id: 'invoices', label: 'Invoices', href: '#invoices' }, { id: 'renewals', label: 'Renewals', href: '#renewals' }, { id: 'profit', label: 'Profit and loss', href: '#profit' }] },
         { id: 'growth', label: 'Growth', items: [{ id: 'newsletter', label: 'Newsletter', href: '#newsletter' }, { id: 'reviews', label: 'Reviews', href: '#reviews' }] },
+        { id: 'pinned', label: 'Pinned', open: true, items: [{ id: 'pin-overdue', label: 'Overdue invoices', href: '#overdue' }] },
       ],
     },
     events: ['toggle'],
