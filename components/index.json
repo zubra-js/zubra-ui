@@ -897,6 +897,15 @@
       "dependencies": [
         "status-badge"
       ]
+    },
+    {
+      "name": "live-pill",
+      "category": "display",
+      "description": "Something running now, from anywhere in an app: a call in progress, a timer, a sync. A pill with a live dot, a label and how long it has run (`time`). With an `href` it's a link back to the thing, otherwise a status. A long label shortens with an ellipsis but stays whole in the accessible name and tooltip. `tone` is primary, success or danger; the dot pulses, and holds still under reduced motion.",
+      "files": [
+        "live-pill.zb"
+      ],
+      "dependencies": []
     }
   ]
 }

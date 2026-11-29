@@ -397,6 +397,9 @@ export const demos = {
     props: { facts: [{ label: 'Open deals', value: '1', href: '#deals' }, { label: 'Active projects', value: '1', href: '#projects' }, { label: 'Owed', value: '$1,600.00', href: '#money' }, { label: 'Next call', value: '' }] },
     html: '<action-button slot="actions" variant="outline">Edit</action-button>',
   },
+  'live-pill': {
+    attrs: { label: 'Working on Service-area map · Towing website rebuild', time: '12 min', href: '#task', tone: 'primary' },
+  },
   'stat-card': {
     attrs: { label: 'Monthly revenue', value: '$48,210', period: 'vs last month' },
     props: { change: 12.4 },

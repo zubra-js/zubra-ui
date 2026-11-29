@@ -1807,3 +1807,20 @@ test('fields: disabled looks the same in every field (a muted fill and a dashed 
     await page.close();
   }
 });
+
+test('live-pill: a link back with the whole label as its name; a status without an href; a long label shortens; the dot holds still on request', async () => {
+  const { page, element, problems } = await open('live-pill');
+  const link = element.getByRole('link');
+  assert.equal(await link.getAttribute('href'), '#task');
+  assert.equal(await link.getAttribute('aria-label'), 'Working on Service-area map · Towing website rebuild, 12 min');
+  await page.setViewportSize({ width: 390, height: 800 });
+  const fits = await element.evaluate((el) => { const pill = el.querySelector('.live'); const label = el.querySelector('.live-label'); return { pill: pill.getBoundingClientRect().right <= document.documentElement.clientWidth, cut: label.scrollWidth > label.clientWidth }; });
+  assert.deepEqual(fits, { pill: true, cut: true }, 'shortened to fit, not overflowing');
+  await element.evaluate((el) => { el.href = ''; });
+  assert.equal(await element.getByRole('link').count(), 0);
+  assert.match(await element.getByRole('status').textContent(), /Working on Service-area map · Towing website rebuild, · 12 min/);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  assert.equal(await element.locator('.live-dot').evaluate((dot) => getComputedStyle(dot).animationName), 'none');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
