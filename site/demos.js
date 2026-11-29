@@ -388,6 +388,10 @@ export const demos = {
     attrs: { heading: 'No invoices yet' },
     html: 'Invoices you send show up here, with who has paid.\n<action-button slot="actions">Create an invoice</action-button>',
   },
+  'page-header': {
+    attrs: { heading: 'Invoices', subtitle: 'What clients owe, and what came in this month.' },
+    html: '<nav slot="breadcrumb" aria-label="Breadcrumb" class="demo-crumbs"><a href="#money">Money</a> › <span aria-current="page">Invoices</span></nav>\n<action-button slot="actions" variant="outline">Export</action-button>\n<action-button slot="primary">New invoice</action-button>',
+  },
   'stat-card': {
     attrs: { label: 'Monthly revenue', value: '$48,210', period: 'vs last month' },
     props: { change: 12.4 },

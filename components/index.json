@@ -877,6 +877,15 @@
         "sortable-list.zb"
       ],
       "dependencies": []
+    },
+    {
+      "name": "page-header",
+      "category": "block",
+      "description": "The top of an app's page: a breadcrumb, the page's heading and subtitle, one primary action and quieter ones beside it, and room below for the page's views (a tab-list). The heading is the page's h1 (or h2 with `level={2}`). In a narrow space it measures itself and moves the actions under the heading, primary first, instead of squeezing the heading.",
+      "files": [
+        "page-header.zb"
+      ],
+      "dependencies": []
     }
   ]
 }

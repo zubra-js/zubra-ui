@@ -1671,3 +1671,24 @@ test('sortable-list: reorder from the keyboard with announcements, cancel with E
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('page-header: the heading is the page\'s h1; the actions sit beside it, and under it in a narrow space with the primary first', async () => {
+  const { page, element, problems } = await open('page-header');
+  assert.equal(await element.locator('h1').textContent(), 'Invoices');
+  assert.equal(await element.locator('h2').count(), 0);
+  const place = () => element.evaluate((el) => {
+    const heading = el.querySelector('h1').getBoundingClientRect();
+    const [secondary, primary] = [...el.querySelectorAll('action-button')].map((button) => button.getBoundingClientRect());
+    return { beside: secondary.top < heading.bottom && secondary.left > heading.right, primaryFirst: primary.left < secondary.left, below: primary.top >= heading.bottom };
+  });
+  assert.deepEqual(await place(), { beside: true, primaryFirst: false, below: false }, 'wide: beside the heading, the primary last');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.deepEqual(await place(), { beside: false, primaryFirst: true, below: true }, 'narrow: under the heading, the primary first');
+  const box = await element.evaluate((el) => ({ scroll: el.scrollWidth, width: el.clientWidth }));
+  assert.ok(box.scroll <= box.width, 'nothing overflows sideways');
+  await element.evaluate((el) => { el.level = 2; });
+  assert.equal(await element.locator('h2').textContent(), 'Invoices', 'level 2 is a header inside a page');
+  assert.equal(await element.locator('h1').count(), 0);
+  assert.deepEqual(problems, []);
+  await page.close();
+});
