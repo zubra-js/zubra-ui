@@ -1824,3 +1824,45 @@ test('live-pill: a link back with the whole label as its name; a status without 
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('side-nav: the current page is marked and its group open; a group name links while its button only opens; counts are said in words', async () => {
+  const { page, element, problems } = await open('side-nav');
+  await record(element, ['toggle']);
+  assert.equal(await element.getByRole('navigation', { name: 'Main' }).count(), 1);
+  assert.equal(await element.getByRole('link', { name: 'Invoices' }).getAttribute('aria-current'), 'page');
+  assert.equal(await element.getByRole('link', { name: 'Renewals' }).isVisible(), true, 'the current group starts open');
+  assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), false, 'the others start closed');
+  assert.equal(await element.getByRole('link', { name: 'Work', exact: true }).getAttribute('href'), '#tasks', 'a group name is a link to its main page');
+  await element.getByRole('button', { name: 'Open Work' }).click();
+  assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), true, 'its button opens it without leaving');
+  assert.equal(await element.getByRole('button', { name: 'Close Work' }).getAttribute('aria-expanded'), 'true');
+  await element.getByRole('button', { name: 'Growth' }).click();
+  assert.equal(await element.getByRole('link', { name: 'Reviews' }).isVisible(), true, 'a group with no link is its own button');
+  assert.deepEqual(await events(page), [['toggle', { id: 'work', open: true }], ['toggle', { id: 'growth', open: true }]]);
+  assert.equal(await element.locator('a', { hasText: 'Pipeline' }).textContent(), 'Pipeline2 waiting');
+  await element.evaluate((el) => { el.landmark = false; });
+  assert.equal(await element.getByRole('navigation').count(), 0, 'inside another nav it is not a second landmark');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('dashboard-shell: a side-nav in the nav slot replaces the made list, and still folds behind Menu', async () => {
+  const { page, element, problems } = await open('dashboard-shell');
+  await page.addScriptTag({ type: 'module', url: `${site.url}/preview/side-nav.js` }).catch(() => {});
+  await element.evaluate((el) => {
+    const menu = document.createElement('side-nav');
+    menu.slot = 'nav';
+    menu.landmark = false;
+    menu.groups = [{ id: 'home', label: 'Home', href: '#home' }, { id: 'money', label: 'Money', href: '#money', items: [{ id: 'invoices', label: 'Invoices', href: '#invoices' }] }];
+    menu.current = 'invoices';
+    el.append(menu);
+  });
+  await page.waitForTimeout(200);
+  assert.equal(await element.getByRole('button', { name: 'Events' }).count(), 0, 'its own list gives way');
+  assert.equal(await element.locator('nav side-nav').count(), 1, 'the side-nav sits in the sidebar');
+  assert.equal(await element.getByRole('navigation').count(), 1, 'one navigation landmark, the shell\'s');
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await element.getByRole('button', { name: 'Menu' }).isVisible(), true);
+  assert.deepEqual(problems, []);
+  await page.close();
+});

@@ -400,6 +400,20 @@ export const demos = {
   'live-pill': {
     attrs: { label: 'Working on Service-area map · Towing website rebuild', time: '12 min', href: '#task', tone: 'primary' },
   },
+  'side-nav': {
+    attrs: { label: 'Main', 'count-label': 'waiting' },
+    props: {
+      current: 'invoices',
+      groups: [
+        { id: 'home', label: 'Home', href: '#home' },
+        { id: 'clients', label: 'Clients', href: '#clients', items: [{ id: 'pipeline', label: 'Pipeline', href: '#pipeline', count: 2 }, { id: 'client-list', label: 'Clients', href: '#clients' }, { id: 'proposals', label: 'Proposals', href: '#proposals' }] },
+        { id: 'work', label: 'Work', href: '#tasks', items: [{ id: 'tasks', label: 'Tasks', href: '#tasks' }, { id: 'projects', label: 'Projects', href: '#projects' }, { id: 'time', label: 'Time', href: '#time' }] },
+        { id: 'money', label: 'Money', href: '#invoices', items: [{ id: 'invoices', label: 'Invoices', href: '#invoices' }, { id: 'renewals', label: 'Renewals', href: '#renewals' }, { id: 'profit', label: 'Profit and loss', href: '#profit' }] },
+        { id: 'growth', label: 'Growth', items: [{ id: 'newsletter', label: 'Newsletter', href: '#newsletter' }, { id: 'reviews', label: 'Reviews', href: '#reviews' }] },
+      ],
+    },
+    events: ['toggle'],
+  },
   'stat-card': {
     attrs: { label: 'Monthly revenue', value: '$48,210', period: 'vs last month' },
     props: { change: 12.4 },

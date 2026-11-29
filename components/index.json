@@ -906,6 +906,15 @@
         "live-pill.zb"
       ],
       "dependencies": []
+    },
+    {
+      "name": "side-nav",
+      "category": "navigation",
+      "description": "An app's main menu for its sidebar, with links grouped into sections (hubs) that open and close. The current page is marked and its group starts open. A group with an `href` has its name as a link to its main page beside a button that only opens or closes it, so one click opens a hub and lands somewhere useful. Counts after a name are said in words.",
+      "files": [
+        "side-nav.zb"
+      ],
+      "dependencies": []
     }
   ]
 }
