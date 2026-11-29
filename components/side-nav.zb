@@ -14,10 +14,25 @@
   import { emit, id } from '@zubra/runtime'
 
   const uid = id()
-  const owner = (pageId) => groups.find((group) => group.id === pageId || (group.items ?? []).some((item) => item.id === pageId))?.id ?? ""
+  // Plain loops and comparisons, so the server works out which groups are open and the page
+  // arrives with them already open or closed.
+  function ownerOf(pageId) {
+    for (const group of groups) {
+      if (group.id === pageId) return group.id
+      for (const item of group.items || []) {
+        if (item.id === pageId) return group.id
+      }
+    }
+    return ""
+  }
   /** Groups opened or closed by hand; the rest follow `current`. */
   let chosen = {}
-  const isOpen = (group) => (group.id in chosen ? chosen[group.id] : Boolean(group.open) || group.id === owner(current))
+  function isOpen(group) {
+    if (chosen[group.id] === true) return true
+    if (chosen[group.id] === false) return false
+    if (group.open) return true
+    return group.id === ownerOf(current)
+  }
   const listId = (group) => `${uid}-${group.id}`
   function flip(group) {
     const open = !isOpen(group)
