@@ -1829,7 +1829,7 @@ test('side-nav: the current page is marked and its group open; a group name link
   const { page, element, problems } = await open('side-nav');
   await record(element, ['toggle']);
   assert.equal(await element.getByRole('navigation', { name: 'Main' }).count(), 1);
-  assert.equal(await element.getByRole('link', { name: 'Invoices' }).getAttribute('aria-current'), 'page');
+  assert.equal(await element.getByRole('link', { name: 'Invoices', exact: true }).getAttribute('aria-current'), 'page');
   assert.equal(await element.getByRole('link', { name: 'Renewals' }).isVisible(), true, 'the current group starts open');
   assert.equal(await element.getByRole('link', { name: 'Tasks' }).isVisible(), false, 'the others start closed');
   assert.equal(await element.getByRole('link', { name: 'Overdue invoices' }).isVisible(), true, 'unless a group says open');
