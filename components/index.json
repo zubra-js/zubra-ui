@@ -886,6 +886,17 @@
         "page-header.zb"
       ],
       "dependencies": []
+    },
+    {
+      "name": "record-summary",
+      "category": "data",
+      "description": "The top of one record's page (a client, a project, an order): its name and a status badge, who to talk to, and up to four facts that say where it stands, each optionally a link, with a dash for an empty one. The name is the page's h1 (or h2 with `level={2}`). Facts sit in a row, or a 2 by 2 grid in a narrow space; an Edit action goes in the actions slot.",
+      "files": [
+        "record-summary.zb"
+      ],
+      "dependencies": [
+        "status-badge"
+      ]
     }
   ]
 }

@@ -1692,3 +1692,21 @@ test('page-header: the heading is the page\'s h1; the actions sit beside it, and
   assert.deepEqual(problems, []);
   await page.close();
 });
+
+test('record-summary: name, status and facts, links where given, a dash for an empty fact, and a 2 by 2 grid when narrow', async () => {
+  const { page, element, problems } = await open('record-summary');
+  assert.equal(await element.locator('h1').textContent(), 'Better Days Towing');
+  assert.equal((await element.locator('status-badge').textContent()).trim(), 'Active client');
+  assert.deepEqual(await element.locator('dt').allTextContents(), ['Open deals', 'Active projects', 'Owed', 'Next call']);
+  assert.equal(await element.getByRole('link', { name: '$1,600.00' }).getAttribute('href'), '#money');
+  assert.equal((await element.locator('dd').nth(3).textContent()).trim(), '—', 'an empty fact keeps its place with a dash');
+  assert.equal(await element.locator('dd').nth(3).getByRole('link').count(), 0, 'and is not a link');
+  const columns = () => element.locator('dl').evaluate((dl) => getComputedStyle(dl).gridTemplateColumns.split(' ').length);
+  assert.equal(await columns(), 4);
+  await page.setViewportSize({ width: 390, height: 800 });
+  assert.equal(await columns(), 2);
+  await element.evaluate((el) => { el.facts = Array.from({ length: 6 }, (_, i) => ({ label: `Fact ${i}`, value: String(i) })); });
+  assert.equal(await element.locator('dt').count(), 4, 'four facts at most');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
