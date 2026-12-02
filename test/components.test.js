@@ -865,6 +865,8 @@ test('reel-layout: a focusable, labelled region; next and previous move one item
 
 test('breadcrumb-trail and page-nav: the current place is marked; page-nav shows gaps and moves', async () => {
   let { page, element, problems } = await open('breadcrumb-trail');
+  // The whole trail shows where there is room for it (narrow, it is a back link: tested below).
+  await element.evaluate((el) => { el.style.display = 'block'; el.style.width = '40rem'; });
   assert.equal(await element.locator('[aria-current=page]').textContent(), 'Sourdough');
   assert.equal(await element.getByRole('link').count(), 3, 'the current page is not a link');
   await page.close();
@@ -875,6 +877,34 @@ test('breadcrumb-trail and page-nav: the current place is marked; page-nav shows
   await element.getByRole('button', { name: 'Next ›' }).click();
   assert.equal(await page.evaluate(() => window.paged), 7);
   assert.equal(await element.locator('[aria-current=page]').textContent(), '7');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('breadcrumb-trail: in a narrow space it is one link back to the page above', async () => {
+  const { page, element, problems } = await open('breadcrumb-trail');
+  await element.evaluate((el) => { el.style.display = 'block'; el.style.width = '20rem'; });
+  const shown = await element.locator('li').evaluateAll((items) => items.filter((item) => item.getClientRects().length > 0).map((item) => item.textContent.trim()));
+  assert.deepEqual(shown, ['Breads'], 'only the way back');
+  assert.equal(await element.locator('li.crumbs-up a').evaluate((a) => getComputedStyle(a, '::before').content), '"‹" / ""', 'with a drawn arrow, not read aloud');
+  assert.equal(await element.getByRole('link', { name: 'Breads' }).innerHTML(), 'Breads', 'the link is the same markup as when wide');
+  assert.equal(await element.getByRole('link', { name: 'Breads' }).getAttribute('href'), '#breads');
+  assert.ok((await element.getByRole('link', { name: 'Breads' }).boundingBox()).height >= 44, 'a thumb-sized target');
+  await element.evaluate((el) => { el.style.width = '40rem'; });
+  assert.equal(await element.locator('li').evaluateAll((items) => items.filter((item) => item.getClientRects().length > 0).length), 4, 'wide again: the whole trail');
+  assert.deepEqual(problems, []);
+  await page.close();
+});
+
+test('empty-state: its heading takes the level it is given, 3 by default', async () => {
+  const { page, element, problems } = await open('empty-state');
+  assert.equal(await element.locator('h3').textContent(), 'No invoices yet');
+  for (const [level, tag] of [[2, 'h2'], [4, 'h4'], [1, 'h1'], [3, 'h3']]) {
+    await element.evaluate((el, level) => { el.level = level; }, level);
+    await page.waitForFunction(([tag]) => document.querySelector('[data-preview="empty-state"] empty-state').shadowRoot?.querySelector(tag) ?? document.querySelector('[data-preview="empty-state"] empty-state ' + tag), [tag]);
+    assert.equal(await element.locator('h1, h2, h3, h4').count(), 1, `level ${level}: one heading`);
+    assert.equal(await element.locator(tag).textContent(), 'No invoices yet', `level ${level}`);
+  }
   assert.deepEqual(problems, []);
   await page.close();
 });
