@@ -539,7 +539,7 @@
     {
       "name": "empty-state",
       "category": "data",
-      "description": "What a list or page shows when there's nothing in it yet: a heading that says what's missing, a line on what it's for, and the action that fills it. Turns an empty screen into a next step. `level` sets its heading's level (3 by default).",
+      "description": "What a list or page shows when there's nothing in it yet: a heading that says what's missing, a line on what it's for, and the action that fills it. Turns an empty screen into a next step. `level` sets its heading's level, 1 to 4 (3 by default).",
       "files": [
         "empty-state.zb"
       ],

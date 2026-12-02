@@ -897,10 +897,10 @@ test('breadcrumb-trail: in a narrow space it is one link back to the page above'
 test('empty-state: its heading takes the level it is given, 3 by default', async () => {
   const { page, element, problems } = await open('empty-state');
   assert.equal(await element.locator('h3').textContent(), 'No invoices yet');
-  for (const [level, tag] of [[2, 'h2'], [4, 'h4'], [3, 'h3']]) {
+  for (const [level, tag] of [[2, 'h2'], [4, 'h4'], [1, 'h1'], [3, 'h3']]) {
     await element.evaluate((el, level) => { el.level = level; }, level);
     await page.waitForFunction(([tag]) => document.querySelector('[data-preview="empty-state"] empty-state').shadowRoot?.querySelector(tag) ?? document.querySelector('[data-preview="empty-state"] empty-state ' + tag), [tag]);
-    assert.equal(await element.locator('h2, h3, h4').count(), 1, `level ${level}: one heading`);
+    assert.equal(await element.locator('h1, h2, h3, h4').count(), 1, `level ${level}: one heading`);
     assert.equal(await element.locator(tag).textContent(), 'No invoices yet', `level ${level}`);
   }
   assert.deepEqual(problems, []);
