@@ -885,7 +885,9 @@ test('breadcrumb-trail: in a narrow space it is one link back to the page above'
   const { page, element, problems } = await open('breadcrumb-trail');
   await element.evaluate((el) => { el.style.display = 'block'; el.style.width = '20rem'; });
   const shown = await element.locator('li').evaluateAll((items) => items.filter((item) => item.getClientRects().length > 0).map((item) => item.textContent.trim()));
-  assert.deepEqual(shown, ['‹Breads'], 'only the way back');
+  assert.deepEqual(shown, ['Breads'], 'only the way back');
+  assert.equal(await element.locator('li.crumbs-up a').evaluate((a) => getComputedStyle(a, '::before').content), '"‹" / ""', 'with a drawn arrow, not read aloud');
+  assert.equal(await element.getByRole('link', { name: 'Breads' }).innerHTML(), 'Breads', 'the link is the same markup as when wide');
   assert.equal(await element.getByRole('link', { name: 'Breads' }).getAttribute('href'), '#breads');
   assert.ok((await element.getByRole('link', { name: 'Breads' }).boundingBox()).height >= 44, 'a thumb-sized target');
   await element.evaluate((el) => { el.style.width = '40rem'; });
