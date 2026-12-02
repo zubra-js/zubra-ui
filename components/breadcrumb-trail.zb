@@ -1,9 +1,12 @@
 <!--
   Where this page sits: a trail of links from the top, ending at the current page (marked
   `aria-current="page"`, not a link). `items` is `[{ label, href }]`; the last is the current page.
+  In a narrow space (it measures itself, not the screen) the trail becomes one link back to the
+  page above, "‹ Breads": a long trail wrapped over three lines, above a heading that already names
+  the page.
 -->
 <style>
-  :host { display: block; }
+  :host { display: block; container-type: inline-size; }
   ol { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
   li { display: inline-flex; align-items: center; gap: 0.35rem; }
   li + li::before { content: ""; width: 0.4rem; height: 0.4rem; border: solid color-mix(in oklab, var(--muted-foreground, #71717a) 70%, transparent); border-width: 1.5px 1.5px 0 0; transform: rotate(45deg); margin-right: 0.2rem; }
@@ -11,14 +14,23 @@
   a:hover { color: var(--foreground, #18181b); text-decoration: underline; text-underline-offset: 3px; }
   a:focus-visible { outline: 2px solid var(--ring, #a1a1aa); outline-offset: 2px; }
   .crumbs-current { color: var(--foreground, #18181b); font-weight: 600; }
+  .crumbs-back { display: none; }
+  @container (max-width: 30rem) {
+    /* Only the way back: the page above, with an arrow. A trail of one (the page itself) stays as it is. */
+    ol:has(li + li) li { display: none; }
+    ol:has(li + li) li.crumbs-up { display: inline-flex; }
+    li.crumbs-up::before { display: none; }
+    li.crumbs-up .crumbs-back { display: inline; margin-right: 0.15rem; }
+    li.crumbs-up a { display: inline-flex; align-items: center; min-height: 2.75rem; }
+  }
 </style>
 <breadcrumb-trail items={[]} label="Breadcrumb">
   <nav aria-label={label}>
     <ol>
       <zb-each items={items} as="item" index="i" key={`${i}-${item.label}`}>
-        <li>
+        <li class={i === items.length - 2 ? 'crumbs-up' : ''}>
           <span zb-if={i === items.length - 1} class="crumbs-current" aria-current="page">{item.label}</span>
-          <a zb-else href={item.href}>{item.label}</a>
+          <a zb-else href={item.href}><span class="crumbs-back" aria-hidden="true">‹</span>{item.label}</a>
         </li>
       </zb-each>
     </ol>
