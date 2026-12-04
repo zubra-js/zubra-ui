@@ -36,6 +36,7 @@ export const demos = {
     events: ['valuechange'],
   },
   'combo-box': {
+    variants: { label: "Disabled", html: "<combo-box label=\"Country\" value=\"ca\" items='[{\"value\":\"ca\",\"label\":\"Canada\"},{\"value\":\"us\",\"label\":\"United States\"}]' disabled style=\"inline-size: min(100%, 20rem)\"></combo-box>" },
     attrs: { label: 'Country', placeholder: 'Start typing…', name: 'country' },
     props: {
       items: [
@@ -48,11 +49,13 @@ export const demos = {
     events: ['valuechange'],
   },
   'date-range': {
+    variants: { label: "Disabled", html: "<date-range value='{\"start\":\"2026-12-18\",\"end\":\"2026-12-22\"}' disabled></date-range>" },
     attrs: { name: 'stay', min: '2026-01-01' },
     props: { value: { start: '2026-12-18', end: '2026-12-22' } },
     events: ['valuechange'],
   },
   'money-input': {
+    variants: { label: "Disabled, and read-only (a value you can select and copy, not edit)", html: "<money-input label=\"Deposit\" value=\"250\" disabled style=\"inline-size: min(100%, 20rem)\"></money-input><money-input label=\"Invoice total\" value=\"1600\" readonly style=\"inline-size: min(100%, 20rem)\"></money-input>" },
     attrs: { label: 'Budget', name: 'budget' },
     props: { value: 1250, min: 0 },
     events: ['valuechange'],
@@ -73,6 +76,7 @@ export const demos = {
     events: ['valuechange'],
   },
   'tab-list': {
+    variants: { label: "Tabs that are pages: links, the current one marked, scrolling sideways when they don’t fit", html: "<tab-list label=\"Project\" value=\"files\" tabs='[{\"value\":\"overview\",\"label\":\"Overview\",\"href\":\"#overview\"},{\"value\":\"tasks\",\"label\":\"Tasks\",\"href\":\"#tasks\"},{\"value\":\"files\",\"label\":\"Files\",\"href\":\"#files\"},{\"value\":\"time\",\"label\":\"Time\",\"href\":\"#time\"},{\"value\":\"invoices\",\"label\":\"Invoices\",\"href\":\"#invoices\"},{\"value\":\"notes\",\"label\":\"Notes\",\"href\":\"#notes\"},{\"value\":\"settings\",\"label\":\"Settings\",\"href\":\"#settings\"}]' style=\"inline-size: 100%\"></tab-list>" },
     attrs: { label: 'Account' },
     props: { value: 'profile', tabs: [{ value: 'profile', label: 'Profile' }, { value: 'billing', label: 'Billing' }, { value: 'team', label: 'Team' }] },
     events: ['valuechange'],
@@ -129,6 +133,7 @@ export const demos = {
     events: ['periodchange', 'choose'],
   },
   'dashboard-shell': {
+    variants: { label: "With a side-nav of grouped hubs in its nav slot", html: "<dashboard-shell product=\"Potomac HQ\" heading=\"Invoices\" user=\"Maya Chen\" style=\"inline-size: 100%; --shell-height: 24rem\"><side-nav slot=\"nav\" landmark=\"false\" current=\"invoices\" count-label=\"waiting\" groups='[{\"id\":\"home\",\"label\":\"Home\",\"href\":\"#home\"},{\"id\":\"clients\",\"label\":\"Clients\",\"href\":\"#clients\",\"items\":[{\"id\":\"pipeline\",\"label\":\"Pipeline\",\"href\":\"#pipeline\",\"count\":2},{\"id\":\"client-list\",\"label\":\"Clients\",\"href\":\"#clients\"}]},{\"id\":\"money\",\"label\":\"Money\",\"href\":\"#invoices\",\"items\":[{\"id\":\"invoices\",\"label\":\"Invoices\",\"href\":\"#invoices\"},{\"id\":\"renewals\",\"label\":\"Renewals\",\"href\":\"#renewals\"},{\"id\":\"profit\",\"label\":\"Profit and loss\",\"href\":\"#profit\"}]},{\"id\":\"growth\",\"label\":\"Growth\",\"items\":[{\"id\":\"newsletter\",\"label\":\"Newsletter\",\"href\":\"#newsletter\"},{\"id\":\"reviews\",\"label\":\"Reviews\",\"href\":\"#reviews\"}]}]'></side-nav><div class=\"demo-box\">What clients owe, and what came in this month.</div></dashboard-shell>" },
     attrs: { product: 'Planner', user: 'Maya Chen' },
     props: {
       nav: [{ id: 'overview', label: 'Overview' }, { id: 'events', label: 'Events' }, { id: 'people', label: 'People' }, { id: 'settings', label: 'Settings' }],
@@ -238,6 +243,7 @@ export const demos = {
     html: 'Save changes',
   },
   'text-field': {
+    variants: { label: "Disabled, and read-only (a value you can select and copy, not edit)", html: "<text-field label=\"Plan\" value=\"Team, five seats\" disabled style=\"inline-size: min(100%, 20rem)\"></text-field><text-field label=\"Account number\" value=\"ACC-20931\" readonly style=\"inline-size: min(100%, 20rem)\"></text-field>" },
     attrs: { label: 'Email', description: "We'll send the receipt here.", type: 'email', name: 'email', autocomplete: 'email', placeholder: 'you@example.com' },
     props: { required: true },
     events: ['valuechange'],
@@ -260,6 +266,7 @@ export const demos = {
     events: ['valuechange'],
   },
   'select-field': {
+    variants: { label: "Disabled", html: "<select-field label=\"Country\" value=\"ca\" options='[{\"value\":\"ca\",\"label\":\"Canada\"},{\"value\":\"us\",\"label\":\"United States\"}]' disabled style=\"inline-size: min(100%, 20rem)\"></select-field>" },
     attrs: { label: 'Country', name: 'country', placeholder: 'Choose a country', autocomplete: 'country' },
     props: {
       value: 'ca',
@@ -438,6 +445,7 @@ export const demos = {
     events: ['valuechange', 'complete'],
   },
   'date-field': {
+    variants: { label: "Disabled, and read-only (a value you can select and copy, not edit)", html: "<date-field label=\"Start date\" value=\"2026-12-04\" disabled style=\"inline-size: min(100%, 20rem)\"></date-field><date-field label=\"Signed on\" value=\"2026-11-29\" readonly style=\"inline-size: min(100%, 20rem)\"></date-field>" },
     attrs: { label: 'Delivery date', description: 'We deliver Monday to Friday.', name: 'delivery', min: '2026-01-01' },
     props: { value: '2026-12-04' },
     events: ['valuechange'],
@@ -524,11 +532,13 @@ export const demos = {
     events: [],
   },
   'password-field': {
+    variants: { label: "Disabled", html: "<password-field label=\"Password\" disabled style=\"inline-size: min(100%, 20rem)\"></password-field>" },
     attrs: { label: 'New password', description: 'At least 12 characters. A sentence works well.', name: 'password', autocomplete: 'new-password' },
     props: { required: true, minlength: 12 },
     events: ['valuechange'],
   },
   'search-field': {
+    variants: { label: "Disabled", html: "<search-field label=\"Search invoices\" value=\"Northwind\" disabled style=\"inline-size: min(100%, 20rem)\"></search-field>" },
     attrs: { label: 'Search recipes', placeholder: 'Sourdough, lemon tart…', name: 'q' },
     props: { debounce: 300 },
     events: ['search'],
@@ -591,6 +601,7 @@ export const demos = {
     events: ['itemselect'],
   },
   'time-field': {
+    variants: { label: "Disabled, and read-only (a value you can select and copy, not edit)", html: "<time-field label=\"Opens\" value=\"09:00\" disabled style=\"inline-size: min(100%, 20rem)\"></time-field><time-field label=\"Booked for\" value=\"14:30\" readonly style=\"inline-size: min(100%, 20rem)\"></time-field>" },
     attrs: { label: 'Pickup time', description: 'We are open from 9 to 5:30.', name: 'pickup', min: '09:00', max: '17:30' },
     props: { value: '14:30', required: true, step: 900 },
     events: ['valuechange'],
